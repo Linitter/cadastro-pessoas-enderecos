@@ -1,0 +1,83 @@
+name: cadastro-pessoas
+
+x-app-db: &app-db
+  DB_HOST: banco
+  DB_PORT: "3306"
+  DB_NAME: cadastro_pessoas
+  DB_USER: cadastro
+  DB_PASSWORD: ${DB_PASSWORD:-cadastro-local}
+
+services:
+  banco:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: cadastro_pessoas
+      MARIADB_USER: cadastro
+      MARIADB_PASSWORD: ${DB_PASSWORD:-cadastro-local}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - banco-mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 10s
+
+  backend:
+    build: ./backend
+    environment:
+      <<: *app-db
+      CORS_ALLOWED_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080"
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      banco:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/health') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  unidade:
+    build: ./backend
+    profiles: ["testes"]
+    environment: *app-db
+    depends_on:
+      backend:
+        condition: service_healthy
+    entrypoint: ["php"]
+    command: ["/var/www/html/tests/unidade.php"]
+
+  testes:
+    build: ./backend
+    profiles: ["testes"]
+    environment:
+      APP_URL: http://backend
+      ORIGEM_PERMITIDA: http://localhost:8080
+    depends_on:
+      backend:
+        condition: service_healthy
+    entrypoint: ["php"]
+    command: ["/var/www/html/tests/rodar.php"]
+
+  frontend-testes:
+    image: node:22-alpine
+    profiles: ["testes"]
+    working_dir: /app
+    volumes:
+      - ./frontend:/app:ro
+    command: ["node", "tests/rodar.js"]
+
+volumes:
+  banco-mariadb:

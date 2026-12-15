@@ -1,0 +1,31 @@
+Erros encontrados no projeto-base — Cadastro de Pessoas
+
+1. Nomes colados com acentos podiam ser recusados
+   Arquivos: backend/src/Domain/PessoaValidator.php e frontend/public/js/validador.js.
+   Reprodução: compare João com ã como um único caractere (U+00E3) e João com
+   a letra a seguida do til combinante (U+0061 U+0303). Os dois parecem iguais.
+   Antes: a segunda forma era recusada como “O nome contém caracteres inválidos.”
+   Correção: os dois validadores aceitam marcas combinantes após a letra inicial.
+   O JavaScript também conta pontos de código, como o PHP, nos limites de nome.
+   Verificação: os validadores originais recusavam a forma decomposta. Na versão
+   atual, a suíte HTTP cria o cadastro com o nome em forma decomposta.
+
+2. A API aceitava um tipo de mídia que apenas continha o texto application/json
+   Arquivo: backend/src/Http/Request.php.
+   Reprodução: envie um POST para /pessoas com Content-Type application/json-extra
+   e corpo {}.
+   Antes: a checagem por substring aceitava o tipo e seguia para ler o corpo.
+   Correção: comparar somente o tipo antes do primeiro ponto e vírgula, ignorando
+   maiúsculas e minúsculas. Parâmetros como charset continuam aceitos.
+   Verificação: o caso acima devolve HTTP 415. Application/JSON com charset passa
+   pela checagem de tipo, conforme a suíte HTTP.
+
+3. O índice de nome do SQLite não atendia à ordenação da lista
+   Arquivos: backend/database/schema.sql e backend/src/Repository/PdoPessoaRepository.php.
+   Antes: a consulta usava ORDER BY nome COLLATE NOCASE, id, mas o índice do nome
+   usava a comparação padrão do SQLite. O EXPLAIN QUERY PLAN mostrou SCAN pessoas
+   e USE TEMP B-TREE FOR ORDER BY.
+   Correção: no MariaDB, nome usa a mesma collation da tabela e do índice. A
+   listagem usa ORDER BY nome, id, com ordenação sem distinção de caixa.
+   Verificação: o contrato do repositório confirma a ordem de nomes como
+   “ana Clara”, “Maria da Silva” e “Zeca Prado” na instância MariaDB.

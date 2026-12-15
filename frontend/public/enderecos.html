@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Endereços | Cadastro de Pessoas</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>Cadastro de Pessoas</h1>
+    <nav class="navegacao" aria-label="Principal">
+      <a href="./index.html">Pessoas</a>
+      <a href="./enderecos.html" aria-current="page">Endereços</a>
+    </nav>
+  </header>
+  <main class="conteudo">
+    <section class="cartao" aria-labelledby="titulo-endereco">
+      <h2 id="titulo-endereco">Novo endereço</h2>
+      <div class="mensagem" id="mensagem" role="status" hidden></div>
+      <form id="form-endereco">
+        <div class="campo">
+          <label for="pessoa">Pessoa</label>
+          <select id="pessoa" disabled>
+            <option value="">Selecione uma pessoa</option>
+          </select>
+        </div>
+        <fieldset class="grade" id="campos-endereco" disabled>
+
+            <div class="campo">
+              <label for="cep">CEP</label>
+              <input id="cep" name="cep" inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="00000-000" required aria-describedby="erro-cep">
+              <p id="erro-cep" class="erro-campo" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="logradouro">Logradouro</label>
+              <input id="logradouro" name="logradouro" maxlength="120" autocomplete="address-line1" required aria-describedby="erro-logradouro">
+              <p id="erro-logradouro" class="erro-campo" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="numero">Número</label>
+              <input id="numero" name="numero" maxlength="20" placeholder="Ex. 42 ou s/n" required aria-describedby="erro-numero">
+              <p id="erro-numero" class="erro-campo" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="complemento">Complemento (opcional)</label>
+              <input id="complemento" name="complemento" maxlength="80" autocomplete="address-line2" aria-describedby="erro-complemento">
+              <p id="erro-complemento" class="erro-campo" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="bairro">Bairro</label>
+              <input id="bairro" name="bairro" maxlength="80" required aria-describedby="erro-bairro">
+              <p id="erro-bairro" class="erro-campo" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="cidade">Cidade</label>
+              <input id="cidade" name="cidade" maxlength="80" autocomplete="address-level2" required aria-describedby="erro-cidade">
+              <p id="erro-cidade" class="erro-campo" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="uf">UF</label>
+              <select id="uf" name="uf" autocomplete="address-level1" required aria-describedby="erro-uf">
+                <option value="">Selecione a UF</option>
+                <option>AC</option>
+                <option>AL</option>
+                <option>AP</option>
+                <option>AM</option>
+                <option>BA</option>
+                <option>CE</option>
+                <option>DF</option>
+                <option>ES</option>
+                <option>GO</option>
+                <option>MA</option>
+                <option>MT</option>
+                <option>MS</option>
+                <option>MG</option>
+                <option>PA</option>
+                <option>PB</option>
+                <option>PR</option>
+                <option>PE</option>
+                <option>PI</option>
+                <option>RJ</option>
+                <option>RN</option>
+                <option>RS</option>
+                <option>RO</option>
+                <option>RR</option>
+                <option>SC</option>
+                <option>SP</option>
+                <option>SE</option>
+                <option>TO</option>
+              </select>
+              <p id="erro-uf" class="erro-campo" role="alert" hidden></p>
+            </div>
+
+        </fieldset>
+        <div class="acoes-formulario">
+          <button class="botao-primario" id="salvar" type="submit" disabled>Cadastrar endereço</button>
+          <button class="botao-secundario" id="cancelar" type="button" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+    <section class="cartao" aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">Endereços cadastrados</h2>
+      <p id="estado-lista" class="estado-vazio">Selecione uma pessoa para ver seus endereços.</p>
+      <div class="tabela-rolagem" id="lista" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Endereço</th>
+              <th scope="col">Bairro</th>
+              <th scope="col">Cidade e UF</th>
+              <th scope="col">CEP</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./js/enderecos.js"></script>
+</body>
+</html>
